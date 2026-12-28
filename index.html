@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Python Seekho Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Hind:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eaf6ee; --bg2:#d9efdd; --card:#ffffff; --card2:#f2faf3;
+    --ink:#17301f; --muted:#4c6a55; --line:#c4dfca;
+    --green:#1d9e57; --green-d:#14703d; --amber:#f5a623; --amber-d:#c97e06;
+    --red:#e5484d; --red-bg:#fdecec; --ok-bg:#e2f6e8;
+    --code-bg:#12241a; --code-ink:#e6f4e9;
+    --shadow:0 10px 28px rgba(20,70,40,.14);
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a1a12; --bg2:#0e2417; --card:#122a1b; --card2:#173322;
+      --ink:#eaf7ee; --muted:#a7c8b0; --line:#245036;
+      --green:#2fbf71; --green-d:#25a25e; --amber:#ffb02e; --amber-d:#e08f00;
+      --red:#ff6b6f; --red-bg:#3a1a1c; --ok-bg:#123524;
+      --code-bg:#07130c; --code-ink:#e6f4e9;
+      --shadow:0 12px 30px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; font-family:"Hind",system-ui,sans-serif; color:var(--ink);
+    background:
+      radial-gradient(560px 320px at 85% -60px, color-mix(in srgb, var(--amber) 26%, transparent), transparent 70%),
+      radial-gradient(700px 420px at -10% 30%, color-mix(in srgb, var(--green) 18%, transparent), transparent 70%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font-family:inherit; cursor:pointer; min-height:44px}
+  button:focus-visible{outline:3px solid var(--amber); outline-offset:2px}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px 48px}
+
+  /* ---------- header stats ---------- */
+  header.top{
+    position:sticky; top:0; z-index:20;
+    backdrop-filter:blur(10px);
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    border-bottom:1px solid var(--line);
+  }
+  .top-in{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:8px}
+  .brand{font-family:"Baloo 2",cursive;font-weight:800;font-size:1.12rem;line-height:1;display:flex;align-items:center;gap:8px;margin-right:auto}
+  .brand .py{background:var(--green);color:#fff;border-radius:9px;padding:3px 8px;font-family:"JetBrains Mono",monospace;font-size:.92rem;box-shadow:0 3px 0 var(--green-d)}
+  .stat{display:flex;align-items:center;gap:5px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:4px 11px;font-weight:700;font-size:.92rem;min-height:36px}
+  .stat svg{width:17px;height:17px;flex:none}
+  .icon-btn{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink);flex:none}
+  .icon-btn svg{width:19px;height:19px}
+  @media (max-width:430px){ .brand span.txt{display:none} .stat{padding:4px 8px;font-size:.86rem} }
+
+  /* ---------- hero ---------- */
+  .hero{display:flex;gap:16px;align-items:center;padding:26px 4px 8px}
+  .mascot{flex:none;width:118px;height:118px;position:relative}
+  .mascot svg{width:100%;height:100%;overflow:visible}
+  .bob{animation:bob 2.6s ease-in-out infinite;transform-origin:50% 55%}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+  .wing{animation:flutter .28s ease-in-out infinite alternate;transform-origin:center}
+  @keyframes flutter{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+  .glowpulse{animation:glow 2.6s ease-in-out infinite}
+  @keyframes glow{0%,100%{opacity:.55}50%{opacity:.95}}
+  @media (prefers-reduced-motion: reduce){ .bob,.wing,.glowpulse{animation:none} }
+  .hero h1{font-family:"Baloo 2",cursive;font-size:clamp(1.7rem,6vw,2.5rem);line-height:1.08;margin:0 0 6px}
+  .hero h1 .hl{color:var(--green)}
+  .hero p{margin:0;color:var(--muted);font-size:1.02rem;line-height:1.45;max-width:44ch}
+  .speech{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 14px;margin-top:12px;position:relative;box-shadow:var(--shadow);font-weight:600}
+  .speech:before{content:"";position:absolute;left:-9px;top:22px;width:14px;height:14px;background:var(--card);border-left:1.5px solid var(--line);border-bottom:1.5px solid var(--line);transform:rotate(45deg)}
+  @media (max-width:520px){ .hero{flex-direction:column;text-align:center} .hero p{margin:0 auto} .speech:before{left:50%;top:-9px;transform:rotate(135deg)} }
+
+  /* ---------- overall progress ---------- */
+  .overall{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin:18px 0 6px;box-shadow:var(--shadow)}
+  .overall .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700}
+  .overall .row small{color:var(--muted);font-weight:600}
+  .bar{height:14px;border-radius:999px;background:var(--card2);border:1.5px solid var(--line);overflow:hidden;margin-top:9px}
+  .bar>i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--green),var(--amber));transition:width .7s cubic-bezier(.2,.9,.3,1)}
+
+  /* ---------- world map ---------- */
+  .map{position:relative;margin-top:22px;display:flex;flex-direction:column;gap:14px}
+  .map:before{content:"";position:absolute;left:37px;top:26px;bottom:26px;border-left:3px dashed color-mix(in srgb,var(--green) 45%, transparent)}
+  .world{position:relative;display:flex;gap:14px;align-items:stretch}
+  .node{
+    flex:none;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;z-index:1;
+    font-family:"JetBrains Mono",monospace;font-weight:700;font-size:1.5rem;color:#fff;
+    border:3px solid var(--card);box-shadow:0 6px 0 rgba(0,0,0,.18), var(--shadow);
+  }
+  .world.locked .node{filter:grayscale(.85);opacity:.55}
+  .world-card{flex:1;background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px;min-width:0}
+  .world.locked .world-card{opacity:.72}
+  .world-card h3{font-family:"Baloo 2",cursive;margin:0;font-size:1.22rem;line-height:1.15;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .world-card p{margin:0;color:var(--muted);line-height:1.4;font-size:.96rem}
+  .world-foot{display:flex;align-items:center;gap:12px;margin-top:9px;flex-wrap:wrap}
+  .stars{display:flex;gap:2px}
+  .stars svg{width:20px;height:20px}
+  .stars .off{color:var(--line)} .stars .on{color:var(--amber)}
+  .lvl-tag{font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .btn{
+    border:none;border-radius:14px;padding:11px 22px;font-weight:700;font-size:1.02rem;
+    background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-d);
+    transition:transform .08s, box-shadow .08s, filter .15s;
+  }
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--green-d)}
+  .btn:hover{filter:brightness(1.06)}
+  .btn:disabled{background:var(--line);color:var(--muted);box-shadow:0 4px 0 color-mix(in srgb,var(--line) 70%, #0003);cursor:not-allowed}
+  .btn.amber{background:var(--amber);color:#3a2400;box-shadow:0 4px 0 var(--amber-d)}
+  .btn.amber:active{box-shadow:0 1px 0 var(--amber-d)}
+  .btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line);box-shadow:0 4px 0 var(--line)}
+  .btn.ghost:active{box-shadow:0 1px 0 var(--line)}
+  .btn.big{width:100%;padding:15px;font-size:1.12rem;border-radius:16px}
+  .play-btn{margin-left:auto}
+  @media (max-width:520px){
+    .node{width:60px;height:60px;font-size:1.2rem}
+    .map:before{left:29px}
+    .play-btn{margin-left:0;width:100%}
+  }
+  .foot-note{text-align:center;color:var(--muted);font-size:.88rem;margin-top:26px;line-height:1.5}
+
+  /* ---------- screens ---------- */
+  .screen{display:none}
+  .screen.active{display:block;animation:fadein .3s ease}
+  @keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .back-row{display:flex;align-items:center;gap:10px;padding:18px 0 4px}
+  .back-row h2{font-family:"Baloo 2",cursive;margin:0;font-size:1.5rem;line-height:1.15}
+  .panel{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-top:14px}
+  .lesson-points{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:11px}
+  .lesson-points li{display:flex;gap:11px;line-height:1.5;font-size:1.02rem}
+  .lesson-points .dot{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ok-bg);color:var(--green-d);display:grid;place-items:center;font-weight:800;font-size:.85rem;margin-top:1px}
+  @media (prefers-color-scheme: dark){ .lesson-points .dot{color:var(--green)} }
+  code.inline{font-family:"JetBrains Mono",monospace;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:.92em;white-space:nowrap}
+
+  /* ---------- code block ---------- */
+  .codebox{background:var(--code-bg);border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+  .codebox .cb-head{display:flex;align-items:center;gap:6px;padding:9px 14px;background:rgba(255,255,255,.05);color:#9fc7ab;font-size:.8rem;font-weight:600;letter-spacing:.03em}
+  .codebox .cb-head i{width:10px;height:10px;border-radius:50%;display:block}
+  .codebox pre{margin:0;padding:16px 18px;overflow-x:auto;font-family:"JetBrains Mono",monospace;font-size:1rem;line-height:1.65;color:var(--code-ink)}
+  .tok-kw{color:#ff9ecb;font-weight:700}
+  .tok-str{color:#ffd479}
+  .tok-num{color:#8be0ff}
+  .tok-fn{color:#9df0b3}
+  .tok-com{color:#7fa38a;font-style:italic}
+  .blank{display:inline-block;min-width:64px;text-align:center;background:var(--amber);color:#3a2400;border-radius:7px;padding:0 8px;font-weight:700;animation:blankpulse 1.4s ease-in-out infinite}
+  @keyframes blankpulse{0%,100%{box-shadow:0 0 0 0 rgba(245,166,35,.55)}50%{box-shadow:0 0 0 6px rgba(245,166,35,0)}}
+  .out-label{font-size:.82rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+  .output{background:var(--card2);border:1.5px dashed var(--line);border-radius:12px;padding:11px 15px;font-family:"JetBrains Mono",monospace;white-space:pre-wrap;word-break:break-word}
+
+  /* ---------- quiz ---------- */
+  .quiz-top{display:flex;align-items:center;gap:12px;padding:18px 0 2px}
+  .segs{display:flex;gap:5px;flex:1}
+  .segs i{flex:1;height:11px;border-radius:999px;background:var(--card2);border:1.5px solid var(--line);transition:background .3s}
+  .segs i.done{background:var(--green);border-color:var(--green)}
+  .segs i.now{background:var(--amber);border-color:var(--amber)}
+  .hearts{display:flex;gap:3px}
+  .hearts svg{width:22px;height:22px}
+  .hearts .on{color:var(--red)} .hearts .off{color:var(--line)}
+  .q-meta{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .q-type{background:var(--ok-bg);color:var(--green-d);font-weight:700;font-size:.84rem;border-radius:999px;padding:4px 12px}
+  @media (prefers-color-scheme: dark){ .q-type{color:var(--green)} }
+  .boss-tag{background:var(--red-bg);color:var(--red);font-weight:800;font-size:.84rem;border-radius:999px;padding:4px 12px}
+  .q-count{color:var(--muted);font-weight:600;font-size:.9rem;margin-left:auto}
+  .prompt{font-family:"Baloo 2",cursive;font-size:1.34rem;line-height:1.3;margin:12px 0 16px}
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:16px}
+  @media (max-width:520px){ .options{grid-template-columns:1fr} }
+  .opt{
+    text-align:left;background:var(--card);border:2px solid var(--line);border-radius:15px;
+    padding:14px 16px;font-size:1.02rem;font-weight:600;color:var(--ink);
+    box-shadow:0 3px 0 var(--line);transition:border-color .12s, background .12s, transform .08s;
+    white-space:pre-wrap;word-break:break-word;line-height:1.45;
+  }
+  .opt.mono{font-family:"JetBrains Mono",monospace;font-size:.97rem}
+  .opt:hover{border-color:var(--green)}
+  .opt.sel{border-color:var(--green);background:var(--ok-bg);box-shadow:0 3px 0 var(--green)}
+  .opt.right{border-color:var(--green);background:var(--ok-bg);box-shadow:0 3px 0 var(--green)}
+  .opt.wrongpick{border-color:var(--red);background:var(--red-bg);box-shadow:0 3px 0 var(--red)}
+  .opt:disabled{cursor:default;opacity:.92}
+  .shake{animation:shake .4s ease}
+  @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+  /* order builder */
+  .order-zone{margin-top:16px}
+  .order-zone .oz-label{font-size:.85rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .built{background:var(--code-bg);border-radius:16px;padding:14px;min-height:74px;display:flex;flex-direction:column;gap:8px}
+  .built .empty{color:#7fa38a;font-family:"JetBrains Mono",monospace;font-size:.92rem;padding:8px 4px}
+  .chip{
+    display:flex;align-items:center;gap:10px;text-align:left;width:100%;
+    font-family:"JetBrains Mono",monospace;font-size:.96rem;border-radius:11px;padding:11px 14px;
+    white-space:pre-wrap;word-break:break-word;line-height:1.4;
+  }
+  .built .chip{background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.16);color:var(--code-ink)}
+  .built .chip .n{flex:none;width:23px;height:23px;border-radius:50%;background:var(--amber);color:#3a2400;font-weight:800;display:grid;place-items:center;font-size:.8rem;font-family:"Hind",sans-serif}
+  .built .chip .x{margin-left:auto;color:#9fc7ab;font-weight:700;flex:none;padding-left:8px}
+  .pool{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+  .pool .chip{background:var(--card);border:2px solid var(--line);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+  .pool .chip:hover{border-color:var(--green)}
+  .pool .chip.used{opacity:.32;pointer-events:none}
+
+  .action-row{margin-top:20px}
+  .feedback{display:none;margin-top:20px;border-radius:var(--radius);padding:18px;border:2px solid}
+  .feedback.show{display:block;animation:fadein .3s ease}
+  .feedback.ok{background:var(--ok-bg);border-color:var(--green)}
+  .feedback.no{background:var(--red-bg);border-color:var(--red)}
+  .feedback h4{font-family:"Baloo 2",cursive;margin:0 0 5px;font-size:1.28rem;display:flex;align-items:center;gap:9px}
+  .feedback p{margin:0 0 14px;line-height:1.55}
+  .feedback .xp-gain{font-weight:800;color:var(--amber-d)}
+  @media (prefers-color-scheme: dark){ .feedback .xp-gain{color:var(--amber)} }
+
+  /* ---------- result ---------- */
+  .result{text-align:center;padding:34px 20px 26px}
+  .result .big-stars{display:flex;justify-content:center;gap:8px;margin:8px 0 4px}
+  .result .big-stars svg{width:58px;height:58px}
+  .result .big-stars .on{color:var(--amber);animation:starpop .55s cubic-bezier(.2,1.6,.4,1) both}
+  .result .big-stars .off{color:var(--line)}
+  .result .big-stars svg:nth-child(2){animation-delay:.15s}
+  .result .big-stars svg:nth-child(3){animation-delay:.3s}
+  @keyframes starpop{from{transform:scale(0) rotate(-30deg)}to{transform:scale(1) rotate(0)}}
+  .result h2{font-family:"Baloo 2",cursive;font-size:2rem;margin:6px 0 4px}
+  .result p{color:var(--muted);margin:0 auto 18px;max-width:42ch;line-height:1.55}
+  .result .earn{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+  .earn .stat{font-size:1rem;padding:7px 16px}
+  .result .btns{display:flex;flex-direction:column;gap:11px;max-width:340px;margin:0 auto}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><span class="py">&gt;_</span><span class="txt">Python Seekho</span></div>
+    <div class="stat" title="XP"><svg viewBox="0 0 24 24" fill="#f5a623" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg><span id="stat-xp">0</span></div>
+    <div class="stat" title="Coins"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#ffb02e" stroke="#c97e06" stroke-width="2"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="800" fill="#7a4d00">₹</text></svg><span id="stat-coins">0</span></div>
+    <div class="stat" title="Lagataar sahi jawab"><svg viewBox="0 0 24 24" fill="#e5484d" aria-hidden="true"><path d="M12 2c1 4-3 5.5-3 9a3 3 0 006 0c0-1.2-.5-2.2-1.2-3.2C16 9.4 18 11.4 18 14.5A6 6 0 016 14.5C6 8.5 11 6.5 12 2z"/></svg><span id="stat-streak">0</span></div>
+    <button class="icon-btn" id="sound-btn" aria-label="Aawaz on/off karo"></button>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ============ MAP ============ -->
+  <section class="screen active" id="screen-map">
+    <div class="hero">
+      <div class="mascot" aria-hidden="true">
+        <svg viewBox="0 0 140 140">
+          <circle class="glowpulse" cx="70" cy="86" r="42" fill="#ffd479" opacity=".55"/>
+          <circle class="glowpulse" cx="70" cy="86" r="26" fill="#ffe9a8" opacity=".8"/>
+          <g class="bob">
+            <ellipse class="wing" cx="38" cy="52" rx="24" ry="13" fill="#bfe6ff" opacity=".85" transform="rotate(-28 38 52)"/>
+            <ellipse class="wing" cx="102" cy="52" rx="24" ry="13" fill="#bfe6ff" opacity=".85" transform="rotate(28 102 52)"/>
+            <path d="M58 34 Q48 16 36 14" stroke="#2c5b3a" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M82 34 Q92 16 104 14" stroke="#2c5b3a" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <circle cx="35" cy="14" r="6" fill="#ffb02e"/>
+            <circle cx="105" cy="14" r="6" fill="#ffb02e"/>
+            <ellipse cx="70" cy="74" rx="30" ry="40" fill="#2c5b3a"/>
+            <ellipse cx="70" cy="92" rx="20" ry="24" fill="#ffd479"/>
+            <path d="M52 92 h36 M54 104 h32" stroke="#e0a93c" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="70" cy="46" r="24" fill="#3a7a4d"/>
+            <circle cx="61" cy="44" r="4.6" fill="#10241a"/>
+            <circle cx="79" cy="44" r="4.6" fill="#10241a"/>
+            <circle cx="62.6" cy="42.4" r="1.6" fill="#fff"/>
+            <circle cx="80.6" cy="42.4" r="1.6" fill="#fff"/>
+            <path d="M62 54 Q70 61 78 54" stroke="#10241a" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+            <circle cx="51" cy="52" r="4.5" fill="#ff9e9e" opacity=".8"/>
+            <circle cx="89" cy="52" r="4.5" fill="#ff9e9e" opacity=".8"/>
+          </g>
+        </svg>
+      </div>
+      <div>
+        <h1>Khelte-khelte <span class="hl">Python</span> seekho!</h1>
+        <p>Kitab nahi, lecture nahi. Chhote-chhote game level khelo, code ke sawal jeeto, aur bina bore hue Python aa jayegi.</p>
+        <div class="speech" id="jugnu-line">Namaste! Main Jugnu. Pehla world khula hai — chalo, pehla code chalate hain!</div>
+      </div>
+    </div>
+
+    <div class="overall">
+      <div class="row"><span>Tumhari Yatra</span><small id="overall-txt">0 / 6 world poore</small></div>
+      <div class="bar"><i id="overall-bar"></i></div>
+    </div>
+
+    <div class="map" id="map"></div>
+
+    <p class="foot-note">Har world me pehle 1-minute ki seekh, phir 5 sawal. Galti ho to koi baat nahi — Jugnu hint dega.<br>Progress isi session me rehta hai; page band karke wapas khologe to yatra phir se shuru hogi.</p>
+  </section>
+
+  <!-- ============ LESSON ============ -->
+  <section class="screen" id="screen-lesson">
+    <div class="back-row">
+      <button class="icon-btn" data-go="map" aria-label="Wapas map par"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2 id="lesson-title"></h2>
+    </div>
+    <div class="panel">
+      <ul class="lesson-points" id="lesson-points"></ul>
+      <div class="codebox">
+        <div class="cb-head"><i style="background:#ff6b6f"></i><i style="background:#ffb02e"></i><i style="background:#2fbf71"></i><span>example.py</span></div>
+        <pre id="lesson-code"></pre>
+      </div>
+      <div class="out-label">Screen par ye dikhega</div>
+      <div class="output" id="lesson-output"></div>
+      <div class="action-row">
+        <button class="btn big" id="lesson-start">Samajh gaya, khel shuru karo!</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section class="screen" id="screen-quiz">
+    <div class="quiz-top">
+      <button class="icon-btn" data-go="map" aria-label="Khel chhod ke map par jao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="segs" id="segs"></div>
+      <div class="hearts" id="hearts" aria-label="Bache hue dil"></div>
+    </div>
+    <div class="q-meta">
+      <span class="q-type" id="q-type"></span>
+      <span class="boss-tag" id="boss-tag" style="display:none">BOSS SAWAL · Double XP</span>
+      <span class="q-count" id="q-count"></span>
+    </div>
+    <p class="prompt" id="q-prompt"></p>
+    <div id="q-body"></div>
+    <div class="action-row" id="check-row">
+      <button class="btn big" id="check-btn" disabled>Jawab Check Karo</button>
+    </div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section class="screen" id="screen-result">
+    <div class="panel result" id="result-panel"></div>
+  </section>
+
+</div>
+<canvas id="confetti"></canvas>
+<div class="sr" aria-live="polite" id="sr-live"></div>
+
+<script>
+"use strict";
+/* ================= DATA ================= */
+var WORLDS = [
+{
+  title:"Pehla Kadam", sub:"print() aur variables — computer se pehli baat-cheet", symbol:">_", color:"#1d9e57",
+  lesson:{
+    points:[
+      "<code class='inline'>print()</code> screen par kuch bhi dikhata hai. Text ko hamesha quotes <code class='inline'>\"...\"</code> me likho.",
+      "Variable ek dabba hai jisme value rakhte hain: <code class='inline'>naam = \"Jugnu\"</code>. Baad me sirf <code class='inline'>naam</code> likho, value aa jayegi.",
+      "Quotes ke andar wala text waise ka waisa dikhta hai, bina quotes wala naam dabbe ki value deta hai."
+    ],
+    code:"naam = \"Jugnu\"\numar = 2\nprint(naam)\nprint(\"Umar:\", umar)",
+    output:"Jugnu\nUmar: 2"
+  },
+  questions:[
+    {type:"mcq", prompt:"Ye code chalega to screen par kya dikhega?", code:"print(\"Namaste Duniya\")",
+     options:["Namaste Duniya","\"Namaste Duniya\"","print(Namaste Duniya)","Error aayega"], answer:0,
+     hint:"Quotes sirf Python ko batate hain ki ye text hai.",
+     explain:"Bilkul sahi! Quotes screen par nahi dikhte — wo sirf Python ko batate hain ki andar wala text hai."},
+    {type:"fill", prompt:"Naam print karna hai. Blank me kya aayega?", code:"naam = \"Adarsh\"\nprint(____)",
+     options:["naam","\"naam\"","Naam","print"], answer:0, mono:true,
+     hint:"Dabbe ki value chahiye, dabbe ka naam-text nahi.",
+     explain:"Sahi! Bina quotes ke <b>naam</b> likhne se dabbe ke andar wali value (Adarsh) print hoti hai. Quotes lagate to sirf shabd \"naam\" dikhta."},
+    {type:"mcq", prompt:"Screen par kya aayega?", code:"x = 5\ny = 3\nprint(x + y)",
+     options:["8","53","x + y","15"], answer:0, mono:true,
+     hint:"x aur y dabbe hain, unke andar number hain.",
+     explain:"x me 5, y me 3 — dono jud gaye: 5 + 3 = <b>8</b>. Number wale dabbe judte hain, chipakte nahi."},
+    {type:"order", prompt:"Code ki lines sahi order me lagao — pehle dabbe banao, phir print karo.",
+     lines:["naam = \"Jugnu\"","umar = 2","print(naam)"],
+     hint:"Jo cheez print karni hai, wo pehle banani padegi.",
+     explain:"Perfect order! Pehle variable banta hai, tabhi print use kar sakta hai. Ulta karte to Python bolta: ye naam hai hi nahi!"},
+    {type:"mcq", prompt:"Is code me bug hai. Sahi wala kaun sa hai?", code:"print(\"Hello)",
+     options:["print(\"Hello\")","print(Hello\")","Print(\"Hello\")","print[\"Hello\"]"], answer:0, mono:true,
+     hint:"Har khula bracket aur quote band bhi hona chahiye.",
+     explain:"Boss ko hara diya! Quote band karna bhool gaye the. Aur yaad rakho — Python me <b>print</b> chhota likha jata hai, Print nahi."}
+  ]
+},
+{
+  title:"Number aur Shabd", sub:"Ganit, len() aur text ke jaadu wale tricks", symbol:"+−", color:"#e08f00",
+  lesson:{
+    points:[
+      "Python calculator bhi hai: <code class='inline'>+</code> jod, <code class='inline'>-</code> ghata, <code class='inline'>*</code> guna, <code class='inline'>/</code> bhaag, <code class='inline'>**</code> power (2**3 = 8).",
+      "<code class='inline'>len()</code> kisi shabd ke akshar gin deta hai. <code class='inline'>.upper()</code> shabd ko BADA kar deta hai.",
+      "f-string se text ke beech me value ghusao: <code class='inline'>f\"Hi {naam}!\"</code>"
+    ],
+    code:"print(7 + 3)\nprint(len(\"Python\"))\nprint(\"jugnu\".upper())",
+    output:"10\n6\nJUGNU"
+  },
+  questions:[
+    {type:"mcq", prompt:"Screen par kya aayega?", code:"print(10 / 2)",
+     options:["5.0","5","2","Error aayega"], answer:0, mono:true,
+     hint:"Bhaag (/) ka jawab hamesha decimal me aata hai.",
+     explain:"Sahi! Python me <b>/</b> ka jawab hamesha decimal (float) hota hai — 10/2 = <b>5.0</b>, sirf 5 nahi."},
+    {type:"mcq", prompt:"Ye kya print karega?", code:"print(2 ** 3)",
+     options:["8","6","9","23"], answer:0, mono:true,
+     hint:"** matlab power — 2 ko 3 baar guna karo.",
+     explain:"2 × 2 × 2 = <b>8</b>. <b>**</b> power wala nishan hai, guna wala * se alag."},
+    {type:"fill", prompt:"Shabd ko BADA (capital) karna hai. Blank bharo:", code:"shabd = \"python\"\nprint(shabd.____())",
+     options:["upper","len","print","big"], answer:0, mono:true,
+     hint:"English me 'upar wala' — capital letters upar hote hain.",
+     explain:"<b>.upper()</b> har akshar ko capital bana deta hai: python → PYTHON."},
+    {type:"mcq", prompt:"Screen par kya aayega?", code:"print(len(\"Jugnu\"))",
+     options:["5","4","6","Error aayega"], answer:0, mono:true,
+     hint:"J-u-g-n-u — ungliyon par gin lo.",
+     explain:"J, u, g, n, u — kul <b>5</b> akshar. len() ginne ka kaam karta hai."},
+    {type:"mcq", prompt:"Boss sawal! Ye code kya dikhayega?", code:"naam = \"Mimi\"\nprint(f\"Hi {naam}!\")",
+     options:["Hi Mimi!","Hi {naam}!","Hi naam!","Error aayega"], answer:0,
+     hint:"f-string me { } ke andar wali value text me ghus jati hai.",
+     explain:"Shandaar! f-string ke <b>{naam}</b> ki jagah dabbe ki value Mimi aa gayi. Ye trick roz kaam aayegi."}
+  ]
+},
+{
+  title:"List Wala Bag", sub:"Ek dabbe me bahut saari cheezein — list seekho", symbol:"[ ]", color:"#7c5cd6",
+  lesson:{
+    points:[
+      "List ek bag hai jisme kai cheezein ek saath rakhi jati hain: <code class='inline'>fruits = [\"apple\", \"banana\"]</code>",
+      "Ginti <b>0 se</b> shuru hoti hai! Pehli cheez <code class='inline'>fruits[0]</code>, dusri <code class='inline'>fruits[1]</code>.",
+      "<code class='inline'>.append()</code> bag me nayi cheez dalta hai, <code class='inline'>.pop()</code> aakhiri cheez bahar nikal deta hai."
+    ],
+    code:"fruits = [\"apple\", \"banana\"]\nfruits.append(\"mango\")\nprint(fruits)\nprint(fruits[0])",
+    output:"['apple', 'banana', 'mango']\napple"
+  },
+  questions:[
+    {type:"mcq", prompt:"Screen par kya aayega?", code:"fruits = [\"apple\", \"banana\", \"mango\"]\nprint(fruits[0])",
+     options:["apple","banana","mango","Error aayega"], answer:0,
+     hint:"Python ki ginti 1 se nahi, 0 se shuru hoti hai.",
+     explain:"Sahi! List ki pehli cheez ka number <b>0</b> hota hai. fruits[1] hota to banana aata."},
+    {type:"fill", prompt:"Bag me kiwi dalna hai. Blank bharo:", code:"fruits = [\"apple\", \"banana\"]\nfruits.append(____)",
+     options:["\"kiwi\"","kiwi","[kiwi]","append"], answer:0, mono:true,
+     hint:"Text hamesha quotes me jata hai.",
+     explain:"Text hai, isliye quotes zaroori: <b>\"kiwi\"</b>. Bina quotes Python sochega kiwi naam ka dabba dhundho — jo hai hi nahi."},
+    {type:"mcq", prompt:"Screen par kya aayega?", code:"nums = [10, 20, 30]\nprint(len(nums))",
+     options:["3","60","30","2"], answer:0, mono:true,
+     hint:"len() cheezein ginta hai, jodta nahi.",
+     explain:"Bag me 3 cheezein hain, to len() = <b>3</b>. Jodna hota to sum() use karte."},
+    {type:"order", prompt:"Bag banao, cheezein dalo, phir dikhao — lines sahi order me lagao.",
+     lines:["bag = []","bag.append(\"book\")","bag.append(\"pen\")","print(bag)"],
+     hint:"Khali bag pehle, phir cheezein, sabse aakhir me print.",
+     explain:"Ekdam sahi order! Pehle khali list, phir append se book aur pen, phir print. Output: ['book', 'pen']"},
+    {type:"mcq", prompt:"Boss sawal! pop() ke baad kya bachega?", code:"fruits = [\"apple\", \"banana\", \"mango\"]\nfruits.pop()\nprint(fruits)",
+     options:["['apple', 'banana']","['banana', 'mango']","['apple', 'banana', 'mango']","[]"], answer:0, mono:true,
+     hint:"pop() aakhiri wali cheez nikalta hai.",
+     explain:"pop() ne aakhiri cheez (mango) nikaal di. Bacha: <b>['apple', 'banana']</b>."}
+  ]
+},
+{
+  title:"Faisla Lo", sub:"if-else — computer ko sochna sikhao", symbol:"if?", color:"#d6547c",
+  lesson:{
+    points:[
+      "<code class='inline'>if</code> matlab 'agar'. Shart sahi ho to andar wala code chalega, warna <code class='inline'>else</code> wala.",
+      "Tulna ke nishan: <code class='inline'>&gt;</code> bada, <code class='inline'>&lt;</code> chhota, <code class='inline'>&gt;=</code> bada ya barabar, <code class='inline'>==</code> barabar hai kya?",
+      "Dhyaan do: <code class='inline'>=</code> value rakhta hai, <code class='inline'>==</code> sawal poochta hai. Aur if ke andar wali line thodi aage (indent) se likhi jati hai."
+    ],
+    code:"umar = 20\nif umar >= 18:\n    print(\"Vote kar sakte ho\")\nelse:\n    print(\"Abhi nahi\")",
+    output:"Vote kar sakte ho"
+  },
+  questions:[
+    {type:"mcq", prompt:"Screen par kya aayega?", code:"umar = 18\nif umar >= 18:\n    print(\"Vote kar sakte ho\")\nelse:\n    print(\"Abhi nahi\")",
+     options:["Vote kar sakte ho","Abhi nahi","Dono print honge","Kuch nahi"], answer:0,
+     hint:">= matlab bada YA barabar. 18 barabar hai.",
+     explain:"18 >= 18 sahi hai (barabar bhi chalega), isliye <b>Vote kar sakte ho</b> print hua."},
+    {type:"fill", prompt:"33 ya usse zyada par Pass. Blank me sahi nishan bharo:", code:"marks = 40\nif marks ____ 33:\n    print(\"Pass\")",
+     options:[">=","==","<=","!="], answer:0, mono:true,
+     hint:"'33 ya usse zyada' — bada ya barabar wala nishan.",
+     explain:"<b>>=</b> matlab bada ya barabar. marks=40 hai, 40 >= 33 sahi, to Pass print hoga."},
+    {type:"mcq", prompt:"Screen par kya aayega?", code:"print(5 > 3 and 2 > 4)",
+     options:["False","True","Error aayega","5 > 3"], answer:0, mono:true,
+     hint:"and matlab DONO shartein sahi honi chahiye.",
+     explain:"5 > 3 sahi hai, lekin 2 > 4 galat. and me ek bhi galat to jawab <b>False</b>."},
+    {type:"order", prompt:"Barish wala program banao — lines sahi order me lagao.",
+     lines:["barish = True","if barish:","    print(\"Chhata lo\")","else:","    print(\"Dhoop hai\")"],
+     hint:"Pehle dabba, phir if, uska kaam, phir else aur uska kaam.",
+     explain:"Perfect! if ke neeche indent wali line usi ki hai, else ke neeche wali uski. Barish True hai, to 'Chhata lo' print hoga."},
+    {type:"mcq", prompt:"Boss sawal! Even ya Odd?", code:"x = 7\nif x % 2 == 0:\n    print(\"Even\")\nelse:\n    print(\"Odd\")",
+     options:["Odd","Even","Dono","Error aayega"], answer:0,
+     hint:"% matlab bhaag ke baad bacha hua (remainder). 7 % 2 = 1.",
+     explain:"7 ko 2 se bhaag do to 1 bachta hai, 0 nahi — isliye <b>Odd</b>. Ye % wali trick interview me bhi poochhi jati hai!"}
+  ]
+},
+{
+  title:"Loop Ka Chakkar", sub:"Ek hi kaam baar-baar — bina thake, bina galti", symbol:"↻", color:"#0e8fa8",
+  lesson:{
+    points:[
+      "Loop matlab dohrana. <code class='inline'>for i in range(3):</code> andar wala kaam 3 baar karega.",
+      "<code class='inline'>range(3)</code> deta hai 0, 1, 2 — aakhiri number (3) nahi aata. <code class='inline'>range(1, 6)</code> deta hai 1 se 5 tak.",
+      "<code class='inline'>while</code> tab tak chalta hai jab tak shart sahi hai. Shart kabhi galat na ho to loop kabhi rukega hi nahi!"
+    ],
+    code:"for i in range(3):\n    print(\"Jugnu\", i)",
+    output:"Jugnu 0\nJugnu 1\nJugnu 2"
+  },
+  questions:[
+    {type:"mcq", prompt:"Screen par kya aayega?", code:"for i in range(3):\n    print(i)",
+     options:["0\n1\n2","1\n2\n3","0\n1\n2\n3","3\n3\n3"], answer:0, mono:true,
+     hint:"range(3) 0 se shuru hota hai aur 3 se pehle ruk jata hai.",
+     explain:"range(3) = 0, 1, 2. Ginti 0 se shuru, aur aakhiri number shamil nahi hota."},
+    {type:"fill", prompt:"1 se 5 tak print karna hai. Blank bharo:", code:"for i in range(1, ____):\n    print(i)",
+     options:["6","5","4","10"], answer:0, mono:true,
+     hint:"Aakhiri number nahi aata, isliye ek zyada likho.",
+     explain:"range(1, <b>6</b>) deta hai 1,2,3,4,5 — kyunki 6 shamil nahi hota. Ye Python ki sabse mashhoor chaal hai!"},
+    {type:"mcq", prompt:"Total kitna hoga?", code:"total = 0\nfor n in [1, 2, 3]:\n    total = total + n\nprint(total)",
+     options:["6","3","123","0"], answer:0, mono:true,
+     hint:"total me ek-ek karke 1, phir 2, phir 3 judta hai.",
+     explain:"0+1=1, 1+2=3, 3+3=<b>6</b>. Loop se jodna aise hi hota hai — ye pattern har jagah kaam aata hai."},
+    {type:"order", prompt:"'Hi' do baar, phir 'Done' — lines sahi order me lagao.",
+     lines:["for i in range(2):","    print(\"Hi\")","print(\"Done\")"],
+     hint:"Jo line loop ke bahar hai, wo bina indent ke, sabse aakhir me.",
+     explain:"Sahi! Indent wali 'Hi' loop me 2 baar chali, bina indent wali 'Done' loop khatm hone ke baad ek baar."},
+    {type:"mcq", prompt:"Boss sawal! while loop ke baad x kitna hoga?", code:"x = 1\nwhile x < 4:\n    x = x + 1\nprint(x)",
+     options:["4","3","5","Loop kabhi rukega nahi"], answer:0, mono:true,
+     hint:"x badhta jayega: 1, 2, 3, 4 — 4 par shart galat ho jayegi.",
+     explain:"x: 1→2→3→4. Jab x=4 hua, shart x < 4 galat ho gayi, loop ruk gaya. Print hua <b>4</b>."}
+  ]
+},
+{
+  title:"Function Factory", sub:"Apna khud ka command banao — def aur return", symbol:"ƒ()", color:"#b8860b",
+  lesson:{
+    points:[
+      "Function matlab apna banaya hua command. <code class='inline'>def</code> se banta hai, naam ke baad <code class='inline'>()</code> aur <code class='inline'>:</code> lagta hai.",
+      "Bracket me jo bhejte ho use parameter kehte hain — jaise machine me kachcha maal.",
+      "<code class='inline'>return</code> jawab wapas bhejta hai, jise dabbe me rakh sakte ho ya aage use kar sakte ho. print sirf dikhata hai, return deta hai."
+    ],
+    code:"def double(n):\n    return n * 2\n\nprint(double(5))",
+    output:"10"
+  },
+  questions:[
+    {type:"fill", prompt:"Function banana hai. Blank bharo:", code:"____ salaam():\n    print(\"Namaste\")",
+     options:["def","func","function","print"], answer:0, mono:true,
+     hint:"'Define' ka chhota roop socho.",
+     explain:"Python me function <b>def</b> se banta hai (define ka short form)."},
+    {type:"mcq", prompt:"Screen par kya aayega?", code:"def double(n):\n    return n * 2\n\nprint(double(4))",
+     options:["8","6","42","Error aayega"], answer:0, mono:true,
+     hint:"double(4) matlab n=4, jawab 4*2.",
+     explain:"4 machine me gaya, 4 × 2 = <b>8</b> wapas aaya, print ne dikha diya."},
+    {type:"mcq", prompt:"Screen par kya aayega?", code:"def jodo(a, b):\n    return a + b\n\nprint(jodo(2, 3))",
+     options:["5","23","a + b","Error aayega"], answer:0, mono:true,
+     hint:"a=2, b=3 — dono judenge.",
+     explain:"2 + 3 = <b>5</b>. Function do cheezein bhi le sakta hai, teen bhi — jitni chaho."},
+    {type:"order", prompt:"Square wala function banao aur chalao — lines sahi order me lagao.",
+     lines:["def square(n):","    return n * n","print(square(5))"],
+     hint:"Pehle machine banao, phir use chalao.",
+     explain:"Pehle def se function bana, indent me return, phir bahar se square(5) chalaya — jawab 25 print hoga."},
+    {type:"mcq", prompt:"Aakhiri Boss! Screen par kya aayega?", code:"def f():\n    return 10\n\nx = f()\nprint(x + 5)",
+     options:["15","10","5","Error aayega"], answer:0, mono:true,
+     hint:"return ki value x dabbe me gayi, phir usme 5 juda.",
+     explain:"f() ne 10 return kiya, x me 10 gaya, 10 + 5 = <b>15</b>. Yahi return ki asli taakat hai — jawab ko aage use kar sakte ho. Tum Python seekh gaye!"}
+  ]
+}
+];
+
+/* ================= STATE ================= */
+var state = {
+  xp:0, coins:0, streak:0, sound:true,
+  unlocked:1,               /* kitne world khule hain */
+  stars:{},                 /* worldIndex -> best stars */
+  world:-1, qIndex:0, hearts:3, mistakes:0, attempts:0,
+  selected:-1, built:[], poolOrder:[], optOrder:[], locked:false,
+  xpThisWorld:0, coinsThisWorld:0
+};
+var $ = function(id){ return document.getElementById(id); };
+
+/* ================= SOUND ================= */
+var audioCtx = null;
+function beep(freq, dur, delay, type){
+  if(!state.sound) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    var t = audioCtx.currentTime + (delay||0);
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.16, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  }catch(e){}
+}
+function sndClick(){ beep(620, .08, 0, "triangle"); }
+function sndGood(){ beep(660,.14,0,"triangle"); beep(880,.16,.1,"triangle"); beep(1174,.22,.2,"triangle"); }
+function sndBad(){ beep(220,.22,0,"sawtooth"); beep(170,.28,.1,"sawtooth"); }
+function sndFanfare(){ [523,659,784,1046].forEach(function(f,i){ beep(f,.26,i*.13,"triangle"); }); }
+
+var ICON_SOUND_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg>';
+var ICON_SOUND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M16 9l6 6M22 9l-6 6"/></svg>';
+function renderSound(){ $("sound-btn").innerHTML = state.sound ? ICON_SOUND_ON : ICON_SOUND_OFF; }
+$("sound-btn").addEventListener("click", function(){ state.sound = !state.sound; renderSound(); if(state.sound) sndClick(); });
+renderSound();
+
+/* ================= HELPERS ================= */
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function highlight(code){
+  var re = /(#[^\n]*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\b(def|return|if|else|elif|for|while|in|and|or|not|True|False|None|import|from)\b|\b(print|len|range|input|str|int|float|list|sum)\b|(\b\d+(?:\.\d+)?\b)|(____)/g;
+  return esc(code).replace(re, function(m, com, str, kw, fn, num, blank){
+    if(com) return '<span class="tok-com">'+com+'</span>';
+    if(str) return '<span class="tok-str">'+str+'</span>';
+    if(kw)  return '<span class="tok-kw">'+kw+'</span>';
+    if(fn)  return '<span class="tok-fn">'+fn+'</span>';
+    if(num) return '<span class="tok-num">'+num+'</span>';
+    if(blank) return '<span class="blank">?</span>';
+    return m;
+  });
+}
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function starSVG(on, cls){
+  return '<svg class="'+(cls||"")+' '+(on?"on":"off")+'" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>';
+}
+function heartSVG(on){
+  return '<svg class="'+(on?"on":"off")+'" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+}
+function showScreen(name){
+  ["map","lesson","quiz","result"].forEach(function(s){
+    $("screen-"+s).classList.toggle("active", s===name);
+  });
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function renderStats(){
+  $("stat-xp").textContent = state.xp;
+  $("stat-coins").textContent = state.coins;
+  $("stat-streak").textContent = state.streak;
+}
+
+/* ================= MAP ================= */
+var JUGNU_LINES = [
+  "Namaste! Main Jugnu. Pehla world khula hai — chalo, pehla code chalate hain!",
+  "Ek world jeet liya! Dekha, Python mushkil nahi hai. Agla world khul gaya hai.",
+  "Do world poore! Tum to coder banne ki raah par ho. Aage badho!",
+  "Aadhi yatra ho gayi! List aa gayi, ab computer ko faisla lena sikhao.",
+  "Loop bhi seekh liya! Ab aakhiri bada kadam — apna function banao.",
+  "Saare world poore! Tum ab Python ke dost ho. Kisi bhi world ko dobara khel ke practice karo."
+];
+function renderMap(){
+  var done = Object.keys(state.stars).length;
+  $("overall-txt").textContent = done + " / " + WORLDS.length + " world poore";
+  $("overall-bar").style.width = (done / WORLDS.length * 100) + "%";
+  $("jugnu-line").textContent = JUGNU_LINES[Math.min(done, JUGNU_LINES.length-1)];
+  var html = "";
+  WORLDS.forEach(function(w, i){
+    var locked = i >= state.unlocked;
+    var st = state.stars[i] || 0;
+    html += '<div class="world'+(locked?" locked":"")+'">'
+      + '<div class="node" style="background:'+w.color+'">'+(locked
+          ? '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2" fill="#fff" stroke="none"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>'
+          : esc(w.symbol))
+      + '</div>'
+      + '<div class="world-card">'
+      +   '<span class="lvl-tag">World '+(i+1)+(st? " · Poora ho gaya" : locked? " · Band hai" : " · Khula hai")+'</span>'
+      +   '<h3>'+esc(w.title)+'</h3>'
+      +   '<p>'+esc(w.sub)+'</p>'
+      +   '<div class="world-foot"><span class="stars" aria-label="'+st+' star mile">'
+      +     starSVG(st>=1)+starSVG(st>=2)+starSVG(st>=3)
+      +   '</span>'
+      +   (locked
+            ? '<button class="btn ghost play-btn" disabled>Pehle pichhla world jeeto</button>'
+            : '<button class="btn play-btn" data-world="'+i+'">'+(st? "Dobara Khelo" : "Khelo")+'</button>')
+      +   '</div>'
+      + '</div></div>';
+  });
+  $("map").innerHTML = html;
+  Array.prototype.forEach.call($("map").querySelectorAll("[data-world]"), function(b){
+    b.addEventListener("click", function(){ sndClick(); openLesson(parseInt(b.getAttribute("data-world"),10)); });
+  });
+}
+
+/* ================= LESSON ================= */
+function openLesson(i){
+  state.world = i;
+  var w = WORLDS[i];
+  $("lesson-title").textContent = "World " + (i+1) + ": " + w.title;
+  $("lesson-points").innerHTML = w.lesson.points.map(function(p, n){
+    return '<li><span class="dot">'+(n+1)+'</span><span>'+p+'</span></li>';
+  }).join("");
+  $("lesson-code").innerHTML = highlight(w.lesson.code);
+  $("lesson-output").textContent = w.lesson.output;
+  showScreen("lesson");
+}
+$("lesson-start").addEventListener("click", function(){ sndClick(); startWorld(state.world); });
+
+document.querySelectorAll("[data-go='map']").forEach(function(b){
+  b.addEventListener("click", function(){ sndClick(); renderMap(); showScreen("map"); });
+});
+
+/* ================= QUIZ ================= */
+var TYPE_LABEL = { mcq:"Output Guess Karo", fill:"Blank Bharo", order:"Code Jodo" };
+
+function startWorld(i){
+  state.world = i; state.qIndex = 0; state.hearts = 3;
+  state.mistakes = 0; state.xpThisWorld = 0; state.coinsThisWorld = 0;
+  showScreen("quiz");
+  renderQuestion();
+}
+
+function renderHearts(){
+  var h = "";
+  for(var i=0;i<3;i++) h += heartSVG(i < state.hearts);
+  $("hearts").innerHTML = h;
+}
+function renderSegs(){
+  var total = WORLDS[state.world].questions.length, h = "";
+  for(var i=0;i<total;i++){
+    h += '<i class="'+(i<state.qIndex?"done":i===state.qIndex?"now":"")+'"></i>';
+  }
+  $("segs").innerHTML = h;
+}
+
+function renderQuestion(){
+  var w = WORLDS[state.world];
+  var q = w.questions[state.qIndex];
+  state.attempts = 0; state.selected = -1; state.built = []; state.locked = false;
+  renderHearts(); renderSegs();
+  $("q-type").textContent = TYPE_LABEL[q.type];
+  $("boss-tag").style.display = (state.qIndex === w.questions.length-1) ? "" : "none";
+  $("q-count").textContent = "Sawal " + (state.qIndex+1) + " / " + w.questions.length;
+  $("q-prompt").textContent = q.prompt;
+  $("feedback").className = "feedback";
+  $("feedback").innerHTML = "";
+  $("check-row").style.display = "";
+  var check = $("check-btn");
+  check.disabled = true;
+  check.textContent = "Jawab Check Karo";
+
+  var body = "";
+  if(q.type === "order"){
+    /* shuffle pool, par sahi order me na aa jaye */
+    var idx = q.lines.map(function(_,i){ return i; });
+    do { state.poolOrder = shuffle(idx); }
+    while(state.poolOrder.every(function(v,i){ return v===i; }) && idx.length>1);
+    body = '<div class="order-zone"><div class="oz-label">Tumhara code (neeche se line chuno)</div>'
+      + '<div class="built" id="built"></div>'
+      + '<div class="oz-label" style="margin-top:16px">Code ki lines — sahi kram me tap karo</div>'
+      + '<div class="pool" id="pool"></div></div>';
+    $("q-body").innerHTML = body;
+    renderOrder();
+  } else {
+    body = '<div class="codebox"><div class="cb-head"><i style="background:#ff6b6f"></i><i style="background:#ffb02e"></i><i style="background:#2fbf71"></i><span>sawal.py</span></div>'
+      + '<pre>' + highlight(q.code) + '</pre></div>';
+    state.optOrder = shuffle(q.options.map(function(_,i){ return i; }));
+    body += '<div class="options" id="options">';
+    state.optOrder.forEach(function(oi, pos){
+      body += '<button class="opt'+(q.mono?" mono":"")+'" data-pos="'+pos+'">'+esc(q.options[oi])+'</button>';
+    });
+    body += '</div>';
+    $("q-body").innerHTML = body;
+    Array.prototype.forEach.call($("options").querySelectorAll(".opt"), function(btn){
+      btn.addEventListener("click", function(){
+        if(state.locked) return;
+        sndClick();
+        state.selected = parseInt(btn.getAttribute("data-pos"),10);
+        Array.prototype.forEach.call($("options").querySelectorAll(".opt"), function(b){ b.classList.remove("sel"); });
+        btn.classList.add("sel");
+        $("check-btn").disabled = false;
+      });
+    });
+  }
+}
+
+function renderOrder(){
+  var q = WORLDS[state.world].questions[state.qIndex];
+  var built = $("built"), pool = $("pool");
+  if(state.built.length === 0){
+    built.innerHTML = '<div class="empty"># pehli line neeche se chuno...</div>';
+  } else {
+    built.innerHTML = state.built.map(function(li, n){
+      return '<button class="chip" data-built="'+n+'" aria-label="Line hatao"><span class="n">'+(n+1)+'</span><span>'+esc(q.lines[li])+'</span><span class="x">✕</span></button>';
+    }).join("");
+    Array.prototype.forEach.call(built.querySelectorAll("[data-built]"), function(chip){
+      chip.addEventListener("click", function(){
+        if(state.locked) return;
+        sndClick();
+        state.built.splice(parseInt(chip.getAttribute("data-built"),10), 1);
+        renderOrder();
+      });
+    });
+  }
+  pool.innerHTML = state.poolOrder.map(function(li){
+    var used = state.built.indexOf(li) !== -1;
+    return '<button class="chip'+(used?" used":"")+'" data-line="'+li+'">'+esc(q.lines[li])+'</button>';
+  }).join("");
+  Array.prototype.forEach.call(pool.querySelectorAll("[data-line]"), function(chip){
+    chip.addEventListener("click", function(){
+      if(state.locked) return;
+      sndClick();
+      state.built.push(parseInt(chip.getAttribute("data-line"),10));
+      renderOrder();
+    });
+  });
+  $("check-btn").disabled = state.built.length !== q.lines.length;
+}
+
+function isCorrect(q){
+  if(q.type === "order"){
+    return state.built.every(function(v,i){ return v===i; });
+  }
+  return state.optOrder[state.selected] === q.answer;
+}
+
+$("check-btn").addEventListener("click", function(){
+  var w = WORLDS[state.world];
+  var q = w.questions[state.qIndex];
+  var isBoss = state.qIndex === w.questions.length-1;
+  var fb = $("feedback");
+
+  if(isCorrect(q)){
+    state.locked = true;
+    sndGood();
+    state.streak += 1;
+    var baseXp = isBoss ? 20 : 10;
+    var xp = state.attempts === 0 ? baseXp : Math.ceil(baseXp/2);
+    var coins = 5 + (state.streak >= 3 ? 5 : 0);
+    state.xp += xp; state.coins += coins;
+    state.xpThisWorld += xp; state.coinsThisWorld += coins;
+    renderStats();
+    if(q.type !== "order"){
+      Array.prototype.forEach.call($("options").querySelectorAll(".opt"), function(b){
+        b.disabled = true;
+        if(parseInt(b.getAttribute("data-pos"),10) === state.selected){ b.classList.remove("sel"); b.classList.add("right"); }
+      });
+    }
+    $("check-row").style.display = "none";
+    var praise = state.streak >= 3 ? "Aag laga di! Lagataar " + state.streak + " sahi jawab!" :
+                 ["Bilkul sahi!","Shandaar!","Wah, sahi pakde ho!","Ekdam perfect!"][Math.floor(Math.random()*4)];
+    fb.className = "feedback show ok";
+    fb.innerHTML = '<h4>✓ ' + praise + '</h4>'
+      + '<p>' + q.explain + ' <span class="xp-gain">+' + xp + ' XP · +' + coins + ' coins</span></p>'
+      + '<button class="btn big" id="next-btn">' + (isBoss ? "World Poora Karo" : "Agla Sawal") + '</button>';
+    $("next-btn").addEventListener("click", nextQuestion);
+    $("next-btn").focus();
+  } else {
+    state.attempts += 1;
+    state.mistakes += 1;
+    state.hearts -= 1;
+    state.streak = 0;
+    renderStats(); renderHearts();
+    sndBad();
+    var bodyEl = $("q-body");
+    bodyEl.classList.remove("shake"); void bodyEl.offsetWidth; bodyEl.classList.add("shake");
+
+    if(state.hearts <= 0){
+      state.locked = true;
+      $("check-row").style.display = "none";
+      fb.className = "feedback show no";
+      fb.innerHTML = '<h4>Dil khatm ho gaye!</h4>'
+        + '<p>Koi baat nahi — galti se hi seekhte hain. Seekh dobara padho aur phir koshish karo, Jugnu saath hai.</p>'
+        + '<button class="btn big" id="retry-btn">Seekh Dobara Padho</button>';
+      $("retry-btn").addEventListener("click", function(){ sndClick(); openLesson(state.world); });
+      return;
+    }
+    if(state.attempts === 1){
+      /* pehli galti: hint do, ek aur mauka */
+      if(q.type !== "order" && state.selected >= 0){
+        var btns = $("options").querySelectorAll(".opt");
+        btns[state.selected].classList.add("wrongpick");
+        btns[state.selected].disabled = true;
+        btns[state.selected].classList.remove("sel");
+        state.selected = -1;
+        $("check-btn").disabled = true;
+      }
+      if(q.type === "order"){ state.built = []; renderOrder(); }
+      fb.className = "feedback show no";
+      fb.innerHTML = '<h4>Arre, ye wala nahi!</h4>'
+        + '<p><b>Jugnu ka hint:</b> ' + esc(q.hint) + ' Ek dil gaya, par ek aur mauka hai — dobara try karo.</p>';
+    } else {
+      /* dusri galti: sahi jawab dikha ke samjhao */
+      state.locked = true;
+      if(q.type !== "order"){
+        Array.prototype.forEach.call($("options").querySelectorAll(".opt"), function(b){
+          b.disabled = true;
+          var pos = parseInt(b.getAttribute("data-pos"),10);
+          if(state.optOrder[pos] === q.answer) b.classList.add("right");
+          else if(pos === state.selected) b.classList.add("wrongpick");
+        });
+      } else {
+        state.built = q.lines.map(function(_,i){ return i; });
+        renderOrder();
+      }
+      $("check-row").style.display = "none";
+      fb.className = "feedback show no";
+      fb.innerHTML = '<h4>Koi baat nahi, ye raha sahi jawab</h4>'
+        + '<p>' + q.explain + '</p>'
+        + '<button class="btn big" id="next-btn">' + (isBoss ? "World Poora Karo" : "Samajh Gaya, Agla Sawal") + '</button>';
+      $("next-btn").addEventListener("click", nextQuestion);
+      $("next-btn").focus();
+    }
+  }
+});
+
+function nextQuestion(){
+  sndClick();
+  var w = WORLDS[state.world];
+  if(state.qIndex < w.questions.length - 1){
+    state.qIndex += 1;
+    renderQuestion();
+    window.scrollTo({top:0, behavior:"smooth"});
+  } else {
+    finishWorld();
+  }
+}
+
+/* ================= RESULT ================= */
+function finishWorld(){
+  var i = state.world;
+  var stars = state.mistakes === 0 ? 3 : state.mistakes <= 2 ? 2 : 1;
+  var firstTime = !state.stars[i];
+  if(!state.stars[i] || stars > state.stars[i]) state.stars[i] = stars;
+  if(i + 1 < WORLDS.length && state.unlocked < i + 2) state.unlocked = i + 2;
+  var allDone = Object.keys(state.stars).length === WORLDS.length;
+  sndFanfare();
+  confettiBurst();
+
+  var title = allDone ? "Tum Python Champion ho!" :
+              stars === 3 ? "Perfect! Ek bhi galti nahi!" :
+              stars === 2 ? "Bahut badhiya khela!" : "World poora ho gaya!";
+  var msg = allDone
+    ? "Saare 6 world jeet liye — print se lekar function tak. Ab kisi bhi world ko dobara khel ke 3 star lao, practice hi asli jaadu hai."
+    : "World " + (i+1) + " — " + WORLDS[i].title + " — jeet liya!" +
+      (firstTime && i + 1 < WORLDS.length ? " Agla world khul gaya hai: " + WORLDS[i+1].title + "." : "");
+
+  var nextBtn = (i + 1 < WORLDS.length)
+    ? '<button class="btn big amber" id="res-next">Agla World: ' + esc(WORLDS[i+1].title) + '</button>' : "";
+  $("result-panel").innerHTML =
+      '<div class="big-stars">' + starSVG(stars>=1)+starSVG(stars>=2)+starSVG(stars>=3) + '</div>'
+    + '<h2>' + title + '</h2><p>' + msg + '</p>'
+    + '<div class="earn">'
+    +   '<span class="stat">+' + state.xpThisWorld + ' XP</span>'
+    +   '<span class="stat">+' + state.coinsThisWorld + ' coins</span>'
+    +   '<span class="stat">' + state.hearts + ' dil bache</span>'
+    + '</div>'
+    + '<div class="btns">' + nextBtn
+    +   '<button class="btn big ghost" id="res-replay">Ye World Dobara Khelo</button>'
+    +   '<button class="btn big ghost" id="res-map">Map Par Wapas Jao</button>'
+    + '</div>';
+  showScreen("result");
+  if(i + 1 < WORLDS.length){
+    $("res-next").addEventListener("click", function(){ sndClick(); openLesson(i+1); });
+  }
+  $("res-replay").addEventListener("click", function(){ sndClick(); openLesson(i); });
+  $("res-map").addEventListener("click", function(){ sndClick(); renderMap(); showScreen("map"); });
+  renderStats();
+}
+
+/* ================= CONFETTI ================= */
+function confettiBurst(){
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var cv = $("confetti"), ctx = cv.getContext("2d");
+  cv.width = window.innerWidth; cv.height = window.innerHeight;
+  var colors = ["#2fbf71","#ffb02e","#ff9ecb","#8be0ff","#ffd479"];
+  var parts = [];
+  for(var i=0;i<130;i++){
+    parts.push({
+      x: Math.random()*cv.width, y: -20 - Math.random()*cv.height*0.35,
+      w: 6+Math.random()*7, h: 8+Math.random()*8,
+      vy: 2.2+Math.random()*3.2, vx: -1.4+Math.random()*2.8,
+      rot: Math.random()*Math.PI, vr: -0.12+Math.random()*0.24,
+      c: colors[i % colors.length]
+    });
+  }
+  var start = null;
+  function frame(ts){
+    if(!start) start = ts;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){
+      p.y += p.vy; p.x += p.vx; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+    });
+    if(ts - start < 2600) requestAnimationFrame(frame);
+    else ctx.clearRect(0,0,cv.width,cv.height);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ================= INIT ================= */
+renderStats();
+renderMap();
+</script>
+</body>
+</html>
