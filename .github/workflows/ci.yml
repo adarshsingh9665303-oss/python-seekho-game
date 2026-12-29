@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check index.html exists
+        run: test -f index.html && echo "index.html found"
+
+      - name: Check game title present
+        run: grep -q "Python Seekho" index.html && echo "Title OK"
+
+      - name: Check file size is reasonable
+        run: |
+          size=$(stat -c%s index.html)
+          echo "index.html size: $size bytes"
+          test "$size" -gt 10000
